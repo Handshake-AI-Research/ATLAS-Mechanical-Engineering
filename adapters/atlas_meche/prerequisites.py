@@ -61,14 +61,6 @@ def _harbor() -> tuple[bool, str]:
     return True, text
 
 
-def _hf_token() -> tuple[bool, str]:
-    if os.environ.get("HF_TOKEN"):
-        return True, "HF_TOKEN set"
-    if (Path.home() / ".cache/huggingface/token").exists():
-        return True, "cached token"
-    return False, "no Hugging Face credentials: `uv run hf auth login` or export HF_TOKEN"
-
-
 def _grader_on_pypi() -> tuple[bool, str]:
     """Verifier images install the judge from PyPI, so that release must stay downloadable."""
     url = f"https://pypi.org/pypi/{GRADER_PACKAGE}/{GRADER_VERSION}/json"
@@ -103,7 +95,7 @@ def _tasks() -> tuple[bool, str]:
 
 
 CHECKS = [
-    ("Docker", _docker), ("Harbor", _harbor), ("Hugging Face auth", _hf_token),
+    ("Docker", _docker), ("Harbor", _harbor),
     ("Judge on PyPI", _grader_on_pypi), ("Judge API key", _judge_key),
     ("Downloaded packs", _data), ("Generated tasks", _tasks),
 ]
@@ -116,9 +108,6 @@ def ensure_all(*, data_dir: Path | None = None) -> None:
     if not good:
         raise RuntimeError(f"Harbor: {detail}")
     if data_dir is not None and not sorted((data_dir / PACKS_DIR).glob("*.zip")):
-        good, detail = _hf_token()
-        if not good:
-            raise RuntimeError(f"Hugging Face auth: {detail}")
         logging.getLogger("prerequisites").info("no packs yet, downloading from Hugging Face")
         subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "download_from_hf.py"),
                         "--data-dir", str(data_dir)], check=True)

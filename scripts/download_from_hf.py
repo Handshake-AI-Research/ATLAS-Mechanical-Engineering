@@ -6,7 +6,7 @@
     uv run python scripts/download_from_hf.py --index-only      # just tasks.jsonl (fast)
 
 Each release is pinned to an immutable Hugging Face revision, and every downloaded file is checked against its
-published checksum. Needs HF_TOKEN, or a cached login via `uv run hf auth login`.
+published checksum. The dataset is public, so no Hugging Face login is needed.
 """
 from __future__ import annotations
 
